@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Photo Walk Bingo by Storitellah</title>
+  <meta name="description" content="A fun, mobile-first photo assignment generator. Get a randomized bingo card of photography prompts, head out on a photo walk, and train your eye — no login, no tracking, works offline.">
+
+  <!-- Theme & PWA -->
+  <meta name="theme-color" content="#f7f4ee">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Photo Bingo">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Icons -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Social sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Photo Walk Bingo by Storitellah">
+  <meta property="og:description" content="Randomized photography bingo challenges for photo walks, workshops, and community storytelling. Free, offline-friendly, no tracking.">
+  <meta property="og:image" content="icons/og-image.png">
+  <meta property="og:url" content="https://storitellah.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Photo Walk Bingo by Storitellah">
+  <meta name="twitter:description" content="Randomized photography bingo challenges for photo walks, workshops, and community storytelling.">
+  <meta name="twitter:image" content="icons/og-image.png">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#bingo-grid">Skip to bingo card</a>
+  <div id="sr-live" class="visually-hidden" role="status" aria-live="polite"></div>
+  <div id="confetti-layer" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-row">
+      <h1 class="app-title">
+        <span class="logo-dot" aria-hidden="true">&#9678;</span>
+        Photo Walk Bingo
+        <small>by <a href="https://storitellah.com" target="_blank" rel="noopener">Storitellah</a></small>
+      </h1>
+      <div class="header-actions">
+        <button type="button" id="btn-install" class="btn small" hidden>Install app</button>
+        <button type="button" id="btn-settings" class="icon-btn" aria-label="Settings">&#9881;&#65039;</button>
+      </div>
+    </div>
+    <div class="clock" aria-label="Current date and time">
+      <span id="clock-date">—</span>
+      <span class="clock-sep" aria-hidden="true">·</span>
+      <time id="clock-time">—</time>
+      <span class="clock-sep" aria-hidden="true">·</span>
+      <span id="clock-tz">—</span>
+    </div>
+    <p class="location-row">
+      <span id="location-line"></span>
+      <button type="button" id="btn-location" class="btn tiny">Show my location</button>
+    </p>
+  </header>
+
+  <main class="app-main">
+    <!-- Empty state / start screen -->
+    <section id="empty-ui" class="empty-state">
+      <h2>Ready for a photo walk?</h2>
+      <p>Get a randomized bingo card of photography prompts. Spot each one, photograph it, tick it off. Train your eye — one square at a time.</p>
+      <button type="button" id="btn-start-walk" class="btn primary big">Start a new walk</button>
+      <div id="saved-walks-wrap" hidden>
+        <h3>Continue a previous walk</h3>
+        <ul id="saved-walks" class="saved-walks-list"></ul>
+      </div>
+    </section>
+
+    <!-- Active walk -->
+    <section id="walk-ui" hidden>
+      <div class="progress-panel">
+        <div class="progress-head">
+          <span id="walk-theme-label" class="theme-chip">Classic Mix</span>
+          <span class="progress-stats">
+            <strong id="stat-done">0/25</strong> squares ·
+            <strong id="stat-pct">0%</strong> ·
+            <span aria-hidden="true">&#128247;</span> <strong id="stat-photos">0</strong> <span class="visually-hidden">photos attached</span>
+          </span>
+        </div>
+        <div id="progress-track" class="progress-track" role="progressbar" aria-label="Card completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <dl class="walk-times">
+          <div><dt>Started</dt><dd id="stat-start">—</dd></div>
+          <div><dt>Time spent</dt><dd id="stat-elapsed">—</dd></div>
+          <div><dt>Finished</dt><dd id="stat-end">—</dd></div>
+          <div><dt>Streak</dt><dd id="stat-streak">0 days</dd></div>
+        </dl>
+      </div>
+
+      <div id="bingo-grid" class="bingo-grid" role="grid" aria-label="Bingo grid"></div>
+
+      <div id="route-wrap" class="route-panel" hidden>
+        <h2 class="panel-title">Walk map</h2>
+        <svg id="route-svg" viewBox="0 0 300 150" role="img" preserveAspectRatio="xMidYMid meet"></svg>
+        <p class="route-meta"><span id="route-count">0 locations</span> · <span id="route-dist">—</span></p>
+      </div>
+
+      <div class="action-bar" role="toolbar" aria-label="Card actions">
+        <button type="button" id="btn-new-card" class="btn primary">New card</button>
+        <button type="button" id="btn-export" class="btn">Export</button>
+        <button type="button" id="btn-save-walk" class="btn">Save for later</button>
+        <button type="button" id="btn-reset" class="btn danger-outline">Reset</button>
+      </div>
+    </section>
+
+    <button type="button" id="btn-workshop" class="btn workshop-btn">&#127891; Workshop mode — templates, challenge codes &amp; printing</button>
+
+    <!-- Support the creator -->
+    <section class="support-panel" aria-labelledby="support-title">
+      <h2 id="support-title" class="panel-title">Support the Creator</h2>
+      <p>Photo Walk Bingo is free, with no ads and no tracking. If it helps your photo walks or workshops, you can support the work:</p>
+      <ul class="support-list">
+        <li>
+          <a id="support-patreon" href="https://patreon.com/kiberastories" target="_blank" rel="noopener" class="support-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><circle cx="15" cy="9" r="6.5" fill="currentColor"/><rect x="2.5" y="2.5" width="3.4" height="19" fill="currentColor"/></svg>
+            <span>Patreon<small>patreon.com/kiberastories</small></span>
+          </a>
+        </li>
+        <li>
+          <a id="support-kofi" href="https://ko-fi.com/kiberastories" target="_blank" rel="noopener" class="support-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h13v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/></svg>
+            <span>Ko-fi<small>ko-fi.com/kiberastories</small></span>
+          </a>
+        </li>
+        <li>
+          <span id="support-mpesa" class="support-link static">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18.5h4"/></svg>
+            <span>M&#8209;Pesa<small id="support-mpesa-number">+254711254986</small></span>
+          </span>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Photo Walk Bingo by <a href="https://storitellah.com" target="_blank" rel="noopener">Storitellah</a></p>
+    <p>
+      <span id="app-version">v1.0.0</span> ·
+      &copy; <span id="footer-year">2026</span> Storitellah ·
+      <a id="github-link" href="#" target="_blank" rel="noopener">GitHub</a> ·
+      All photos and data stay on your device.
+    </p>
+  </footer>
+
+  <!-- Achievement toast -->
+  <div id="achievement-toast" class="achievement-toast" role="status" hidden>
+    <span id="achievement-icon" class="achievement-icon" aria-hidden="true">&#127881;</span>
+    <div>
+      <strong id="achievement-name">Achievement</strong>
+      <p id="achievement-desc"></p>
+    </div>
+  </div>
+
+  <!-- Square detail modal -->
+  <div id="detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="detail-title">Prompt</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <p id="detail-desc" class="detail-desc"></p>
+      <p id="detail-example" class="detail-example"></p>
+      <img id="detail-photo" class="detail-photo" alt="Photo attached to this square" hidden>
+      <p id="detail-status" class="detail-status"></p>
+      <div class="btn-row">
+        <button type="button" id="detail-toggle" class="btn primary">Mark as done</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="photo-take" class="btn">Take photo</button>
+        <button type="button" id="photo-upload" class="btn">Upload photo</button>
+        <button type="button" id="photo-remove" class="btn danger-outline" hidden>Remove photo</button>
+      </div>
+      <input type="file" id="photo-input-camera" accept="image/*" capture="environment" class="visually-hidden" aria-hidden="true" tabindex="-1">
+      <input type="file" id="photo-input-library" accept="image/*" class="visually-hidden" aria-hidden="true" tabindex="-1">
+      <label class="field">
+        <span>Note (optional)</span>
+        <textarea id="detail-note" rows="2" placeholder="Where, who, why — anything worth remembering"></textarea>
+      </label>
+      <p class="privacy-note">Photos stay on this device unless you export them.</p>
+    </div>
+  </div>
+
+  <!-- Settings modal -->
+  <div id="settings-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&#10005;</button>
+      </div>
+
+      <fieldset class="setting-group">
+        <legend>Grid size <small>(applies to the next new card)</small></legend>
+        <div id="grid-size-group" class="segmented" role="group" aria-label="Grid size">
+          <button type="button" data-size="3" aria-pressed="false">3 × 3</button>
+          <button type="button" data-size="4" aria-pressed="false">4 × 4</button>
+          <button type="button" data-size="5" aria-pressed="true">5 × 5</button>
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span>Theme</span>
+        <select id="setting-theme"></select>
+      </label>
+      <p id="setting-theme-desc" class="hint"></p>
+
+      <fieldset class="setting-group">
+        <legend>Appearance</legend>
+        <div id="color-mode-group" class="segmented" role="group" aria-label="Colour mode">
+          <button type="button" data-mode="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-mode="light" aria-pressed="false">Light</button>
+          <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+        </div>
+        <label class="switch-row"><input type="checkbox" id="setting-large-text"> Large text</label>
+        <label class="switch-row"><input type="checkbox" id="setting-high-contrast"> High contrast</label>
+        <label class="switch-row"><input type="checkbox" id="setting-sound"> Sound effects</label>
+        <label class="switch-row"><input type="checkbox" id="setting-animations"> Animations</label>
+        <label class="switch-row"><input type="checkbox" id="setting-map"> Map mode — record GPS location when squares are completed</label>
+      </fieldset>
+
+      <fieldset class="setting-group">
+        <legend>Custom prompts <small>(added to every theme)</small></legend>
+        <p id="custom-prompt-empty" class="hint">No custom prompts yet. Add as many as you like.</p>
+        <ul id="custom-prompt-list" class="plain-list"></ul>
+        <label class="field"><span>Title</span><input type="text" id="new-prompt-title" placeholder="e.g. Umbrella"></label>
+        <label class="field"><span>Description (optional)</span><input type="text" id="new-prompt-desc" placeholder="What to look for"></label>
+        <label class="field"><span>Example (optional)</span><input type="text" id="new-prompt-example" placeholder="A concrete example"></label>
+        <button type="button" id="btn-add-prompt" class="btn">Add prompt</button>
+      </fieldset>
+    </div>
+  </div>
+
+  <!-- Export modal -->
+  <div id="export-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="export-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="export-title">Export your card</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <fieldset class="setting-group">
+        <legend>Include</legend>
+        <label class="switch-row"><input type="checkbox" id="export-photos" checked> Photos</label>
+        <label class="switch-row"><input type="checkbox" id="export-notes" checked> Notes</label>
+        <label class="switch-row"><input type="checkbox" id="export-location"> Location (GPS coordinates)</label>
+      </fieldset>
+      <p class="hint">Date and completion times are always included.</p>
+      <div class="btn-row wrap">
+        <button type="button" class="btn primary" data-export="png">PNG image</button>
+        <button type="button" class="btn primary" data-export="jpg">JPG image</button>
+        <button type="button" class="btn primary" data-export="pdf">PDF</button>
+        <button type="button" class="btn" data-export="json">JSON data</button>
+        <button type="button" class="btn" data-export="csv">CSV spreadsheet</button>
+      </div>
+      <p class="privacy-note">Exports are generated on your device and downloaded directly — nothing is uploaded.</p>
+    </div>
+  </div>
+
+  <!-- Workshop modal -->
+  <div id="workshop-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="workshop-title" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="workshop-title">Workshop mode</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&#10005;</button>
+      </div>
+      <p class="hint">For facilitators: build custom challenges, save them as templates, share them as codes, and print paper sheets for participants. Participant results can be exported from the Export menu (JSON or CSV).</p>
+
+      <fieldset class="setting-group">
+        <legend>Your templates</legend>
+        <p id="template-empty" class="hint">No templates yet.</p>
+        <ul id="template-list" class="plain-list"></ul>
+      </fieldset>
+
+      <fieldset class="setting-group">
+        <legend>Create a template</legend>
+        <label class="field"><span>Challenge name</span><input type="text" id="tpl-name" placeholder="e.g. Kibera Stories — Day 1"></label>
+        <label class="field"><span>Grid size</span>
+          <select id="tpl-size">
+            <option value="3">3 × 3</option>
+            <option value="4">4 × 4</option>
+            <option value="5" selected>5 × 5</option>
+          </select>
+        </label>
+        <label class="field"><span>Prompts — one per line, optionally &#8220;Title | description | example&#8221;</span>
+          <textarea id="tpl-prompts" rows="6" placeholder="Morning light | The first light of the day&#10;A helping hand&#10;Market colours | Bright goods on display | Fruit stall"></textarea>
+        </label>
+        <div class="btn-row">
+          <button type="button" id="btn-save-template" class="btn primary">Save template</button>
+          <button type="button" id="btn-tpl-from-current" class="btn">Copy from current card</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="setting-group">
+        <legend>Join a shared challenge</legend>
+        <label class="field"><span>Paste a challenge code or link</span>
+          <input type="text" id="challenge-code-input" placeholder="e.g. https://…#challenge=…" autocomplete="off">
+        </label>
+        <button type="button" id="btn-import-code" class="btn">Start challenge</button>
+      </fieldset>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

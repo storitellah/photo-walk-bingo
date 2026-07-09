@@ -1,0 +1,22 @@
+Neighbourhood Stories — demo workshop challenge
+Grid size: 4 × 4
+
+Paste the lines below into Workshop mode → "Create a template" → Prompts
+(format: Title | description | example)
+
+The corner shop | The small shop everyone depends on | A kiosk at golden hour
+Morning routine | Something that happens every morning | Shutters opening
+A helping hand | One person helping another | Carrying a heavy load together
+Game in progress | People playing anything | Checkers on a crate
+Hand-painted sign | Local lettering with character | A barber shop sign
+Best friend | Two friends who belong together | Laughing side by side
+Something growing | Green life in an unlikely place | A seedling in a tin
+Sound you can see | A photo you can almost hear | A drummer mid-beat
+Water carrier | Water on the move | Jerry cans on a bicycle
+Proud at work | Someone proud of what they do | A tailor at their machine
+Colour of the day | One colour that owns the scene | A blue wall, blue door
+The shortcut | A path only locals know | A gap between buildings
+Waiting together | People waiting for the same thing | A bus stage queue
+Small celebration | Joy in an ordinary moment | Sharing chips after school
+Elder wisdom | A portrait of experience (ask first) | Hands resting on a cane
+Home team | Local pride, colours, and badges | A jersey drying on a line
