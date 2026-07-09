@@ -762,6 +762,12 @@
     announce('Template saved: ' + name);
   }
 
+  function startChallenge(t) {
+    // Never lose an in-progress walk: stash it in saved walks first.
+    if (walk && walk.squares.some((s) => s.done)) saveWalkForLater();
+    newWalk({ prompts: t.prompts, size: t.size, templateName: t.name });
+  }
+
   function importChallengeCode(raw) {
     let code = raw.trim();
     const hashIdx = code.indexOf('#challenge=');
@@ -771,7 +777,7 @@
       alert('That code could not be read. Double-check it and try again.');
       return;
     }
-    newWalk({ prompts: t.prompts, size: t.size, templateName: t.name });
+    startChallenge(t);
     closeModal('#workshop-modal');
   }
 
@@ -780,7 +786,7 @@
       const t = decodeChallenge(location.hash.slice('#challenge='.length));
       history.replaceState(null, '', location.pathname + location.search);
       if (t && confirm('Start the shared challenge \u201C' + t.name + '\u201D (' + t.size + '\u00D7' + t.size + ')?')) {
-        newWalk({ prompts: t.prompts, size: t.size, templateName: t.name });
+        startChallenge(t);
         return true;
       }
     }
@@ -1038,6 +1044,9 @@
         .map((s) => [s.title, s.description, s.example].filter(Boolean).join(' | '))
         .join('\n');
     });
+
+    // Challenge links opened while the app is already running
+    window.addEventListener('hashchange', checkUrlChallenge);
 
     // System theme changes
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applySettings);

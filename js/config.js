@@ -10,7 +10,7 @@ const APP_CONFIG = {
   byline: 'Storitellah',
   bylineUrl: 'https://storitellah.com',
   version: '1.0.0',
-  githubRepo: 'https://github.com/your-username/photo-walk-bingo', // GitHub repository placeholder
+  githubRepo: 'https://github.com/storitellah/photo-walk-bingo',
 
   /* ------------------------------------------------------------------
      Support the Creator — edit these links freely.

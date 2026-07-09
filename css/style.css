@@ -357,8 +357,10 @@ body.modal-open { overflow: hidden; }
 
 .cell-title {
   position: relative; z-index: 2;
+  width: 100%;
   font-weight: 650;
-  font-size: clamp(0.55rem, 2.4vw, 0.82rem);
+  /* Scales down as the grid gets denser (5x5 on a phone) */
+  font-size: clamp(0.52rem, calc(10.5vw / var(--n, 5)), 0.85rem);
   line-height: 1.15;
   text-align: center;
   overflow-wrap: break-word;
